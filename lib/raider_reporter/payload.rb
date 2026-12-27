@@ -35,6 +35,8 @@ module RaiderReporter
 
     def run_file = shard_index ? "run-#{shard_index}.json" : "run.json"
 
+    def junit_file = shard_index ? "junit-#{shard_index}.xml" : "junit.xml"
+
     # Version 2 only adds the quarantined status; older servers keep accepting
     # every run that has none (spec §4.3).
     def schema_version = @run.results.any? { |result| result.status == "quarantined" } ? SCHEMA_VERSION : 1

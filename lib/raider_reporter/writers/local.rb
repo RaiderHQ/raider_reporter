@@ -3,6 +3,7 @@
 require "fileutils"
 require "json"
 require_relative "html"
+require_relative "junit"
 
 module RaiderReporter
   module Writers
@@ -29,6 +30,8 @@ module RaiderReporter
       def clean(dir, payload)
         FileUtils.rm_f(File.join(dir, payload.run_file))
         FileUtils.rm_rf(File.join(dir, payload.attachments_dir))
+        junit = File.join(dir, payload.junit_file)
+        FileUtils.rm_f(junit) if Junit.ours?(junit)
         index = File.join(dir, Html::FILE)
         FileUtils.rm_f(index) if Html.ours?(index)
       end

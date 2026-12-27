@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Every run writes `raider-results/junit.xml` (`junit-<n>.xml` when sharded) for the test views of Azure Pipelines, GitLab and other tools that read JUnit XML. Quarantined tests count as skipped, and errors outside of tests add one error. Turn it off with `config.junit_report = false`; a `junit.xml` raider_reporter did not write is left alone
+
 ## 1.0.0 — 2026-11-07
 
 - Breaking: the Cucumber formatter and plugin are removed; `require "raider_reporter/cucumber"` raises `LoadError`. RSpec is the only supported framework (ruby_raider 4.0.0 drops Cucumber)
