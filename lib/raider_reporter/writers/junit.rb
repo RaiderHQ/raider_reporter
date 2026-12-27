@@ -49,7 +49,7 @@ module RaiderReporter
       def render(run, outside)
         results = run.results
         suites = results.group_by(&:file_path).map { |file, tests| suite(file, tests, run) }
-        suites << outside_suite(outside) if outside.positive?
+        suites << outside_suite if outside.positive?
         attributes = attrs(name: "RSpec", **counts(results, errors: outside), time: seconds(results.sum(&:duration_ms)))
         "#{HEADER}<testsuites#{attributes}>\n#{suites.join}</testsuites>\n"
       end
@@ -60,9 +60,9 @@ module RaiderReporter
         "  <testsuite#{attributes}>\n#{tests.map { |test| testcase(test) }.join}  </testsuite>\n"
       end
 
-      def outside_suite(count)
-        message = "RSpec reported #{count} #{count == 1 ? 'error' : 'errors'} outside of tests, such as a file that " \
-                  "did not load or a run that stopped early. See the job log."
+      def outside_suite
+        message = "Something went wrong outside of tests, such as a file that did not load or a run that stopped " \
+                  "early. See the job log."
         "  <testsuite#{attrs(name: OUTSIDE_SUITE, tests: 1, failures: 0, errors: 1, skipped: 0, time: '0.000')}>\n" \
           "    <testcase#{attrs(name: OUTSIDE_SUITE, classname: 'RSpec', time: '0.000')}>\n" \
           "      <error#{attrs(message: message)}/>\n    </testcase>\n  </testsuite>\n"

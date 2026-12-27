@@ -80,7 +80,7 @@ RSpec.describe RaiderReporter::Writers::Junit do
     root = parse(write(errors_outside_tests: 2))
 
     expect([root.attributes["tests"], root.attributes["errors"]]).to eq(%w[1 1])
-    expect(root.elements["testsuite/testcase/error"].attributes["message"]).to start_with("RSpec reported 2 errors")
+    expect(root.elements["testsuite/testcase/error"].attributes["message"]).to start_with("Something went wrong outside of tests")
   end
 
   it "writes one file per shard" do
