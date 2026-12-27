@@ -96,6 +96,47 @@ RSpec.describe RaiderReporter::Writers::Junit do
     expect(File.read(mine)).to eq("<testsuites/>")
   end
 
+  it "recognises and replaces its own file after its line endings changed" do
+    path = write(result)
+    File.binwrite(path, File.binread(path).gsub("\n", "\r\n"))
+
+    write(result(status: "failed"))
+
+    expect(parse(path).attributes["failures"]).to eq("1")
+  end
+
+  it "keeps the previous report and no temp file when the write fails" do
+    path = write(result)
+    before = File.binread(path)
+    allow(File).to receive(:rename).and_raise(Errno::ENOSPC)
+
+    expect { write(result(status: "failed")) }.to raise_error(Errno::ENOSPC)
+    expect(File.binread(path)).to eq(before)
+    expect(Dir.children(dir)).to eq(["junit.xml"])
+  end
+
+  it "does not write through a dangling symlink" do
+    target = File.join(dir, "elsewhere.xml")
+    File.symlink(target, File.join(dir, "junit.xml"))
+
+    expect { write(result) }.to raise_error(described_class::NotOurs)
+    expect(File).not_to exist(target)
+  end
+
+  it "writes non-ASCII names whatever the default encodings are" do
+    script = "require 'raider_reporter'; Encoding.default_internal = 'UTF-8'; Encoding.default_external = 'US-ASCII'; " \
+             "c = RaiderReporter::Configuration.new({}); c.output_dir = ARGV[0]; " \
+             "r = RaiderReporter::TestResult.new(identifier: 'i', full_name: \"caf\\u00e9\", file_path: 'a.rb', " \
+             "line_number: 1, status: 'passed', duration_ms: 1, attempts: 1, tags: [], failure: nil, attachments: []); " \
+             "run = RaiderReporter::Run.new(client_run_id: 'u', started_at: Time.now, finished_at: Time.now, ci: nil, " \
+             "git: nil, environment: {}, results: [r], shard: nil); " \
+             "RaiderReporter::Writers::Junit.new(c).write(RaiderReporter::Payload.new(run))"
+    output, status = Open3.capture2e(RbConfig.ruby, "-I", File.expand_path("../../../lib", __dir__), "-e", script, dir)
+
+    expect(status).to be_success, output
+    expect(File.read(File.join(dir, "junit.xml"), encoding: "UTF-8")).to include("caf\u00e9")
+  end
+
   describe "a real RSpec run" do
     def rspec(spec, *args, setup: "")
       File.write(File.join(dir, "a_spec.rb"), spec)

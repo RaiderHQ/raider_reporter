@@ -145,7 +145,7 @@ test:
 
 GitHub Actions has no built-in view for JUnit files; use a third-party action, or [pull request comments](#pull-request-comments).
 
-There is one suite per spec file. Pending, skipped and quarantined tests count as skipped. Errors outside of tests, such as a spec file that does not load, add one error so the report is not green. Set `config.junit_report = false` to turn it off. A `junit.xml` that raider_reporter did not write is never overwritten or removed; a warning is printed instead.
+There is one suite per spec file. Pending, skipped and quarantined tests count as skipped. Errors outside of tests, such as a spec file that does not load, add one error so the report is not green. If the results folder is kept between runs and the number of shards changes, run `rm -rf raider-results` first so an old report is not published again. Set `config.junit_report = false` to turn it off. A `junit.xml` that raider_reporter did not write is never overwritten or removed; a warning is printed instead.
 
 ## Uploading to Raider
 

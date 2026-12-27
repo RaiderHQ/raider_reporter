@@ -23,7 +23,7 @@ module RaiderReporter
 
       # True only for a file this writer made, so a user's own junit.xml is never replaced or removed.
       def self.ours?(path)
-        File.file?(path) && File.binread(path, HEADER.bytesize) == HEADER.b
+        File.file?(path) && File.binread(path, 200).to_s.include?(MARKER)
       rescue SystemCallError
         false
       end
@@ -37,14 +37,25 @@ module RaiderReporter
       def write(payload, errors_outside_tests: 0)
         dir = File.expand_path(@config.output_dir)
         path = File.join(dir, payload.junit_file)
-        raise NotOurs, "#{path} was not written by raider_reporter; left as it is" if File.exist?(path) && !self.class.ours?(path)
+        if (File.exist?(path) || File.symlink?(path)) && !self.class.ours?(path)
+          raise NotOurs, "#{path} was not written by raider_reporter; left as it is"
+        end
 
         FileUtils.mkdir_p(dir)
-        File.write(path, render(payload.run, errors_outside_tests))
+        replace(path, render(payload.run, errors_outside_tests))
         path
       end
 
       private
+
+      # A rename, so an interrupted write never leaves half a report. Binary, so Windows keeps the bytes as they are.
+      def replace(path, xml)
+        tmp = "#{path}.tmp-#{Process.pid}"
+        File.binwrite(tmp, xml)
+        File.rename(tmp, path)
+      ensure
+        FileUtils.rm_f(tmp)
+      end
 
       def render(run, outside)
         results = run.results
