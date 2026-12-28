@@ -6,6 +6,7 @@ gemspec
 
 gem "rake", "~> 13.0"
 gem "rspec", "~> 3.13"
+gem "rexml", "~> 3.4"
 gem "webmock", "~> 3.26"
 gem "bundler-audit", "~> 0.9"
 gem "ruby_audit", "~> 3.0"

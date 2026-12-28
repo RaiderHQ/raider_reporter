@@ -89,8 +89,9 @@ end
 | `token` | `ENV["RAIDER_TOKEN"]` | API token used for uploads. |
 | `endpoint` | `ENV["RAIDER_ENDPOINT"]` | Base URL of your Raider Hideout server (what its setup page or bin/rails hideout:setup prints as RAIDER_ENDPOINT). |
 | `output_dir` | `"raider-results"` | Directory for local output. |
-| `clean_output_dir` | `true` | Remove the previous `run.json` and `attachments/` directory (`run-<n>.json` and `attachments-<n>/` when sharded) inside `output_dir` before writing. Nothing else in `output_dir` is touched, except a raider_reporter-written `index.html`. |
+| `clean_output_dir` | `true` | Remove the previous `run.json` and `attachments/` directory (`run-<n>.json` and `attachments-<n>/` when sharded) inside `output_dir` before writing. Nothing else in `output_dir` is touched, except an `index.html` or `junit.xml` that raider_reporter wrote. |
 | `html_report` | `true` | Write `index.html`, the local HTML report, into `output_dir` after each run. See [Local report](#local-report). |
+| `junit_report` | `true` | Write `junit.xml` into `output_dir` after each run. See [JUnit report](#junit-report). |
 | `quarantine` | `true` when `ENV["RAIDER_QUARANTINE"]` is `1` or `true` | Fetch the quarantine list at run start and report matching failures as `quarantined`. Needs `token` and `endpoint`. See [Quarantine](#quarantine). |
 | `max_attachment_bytes` | `5 MB` | Largest non-video attachment `attach` accepts. |
 | `max_video_bytes` | `50 MB` | Largest `video/*` attachment `attach` accepts. |
@@ -105,6 +106,7 @@ raider-results/
   run.json          # the run in schema v1 (v2 with quarantined results)
   attachments/      # copies of attached screenshots and videos
   index.html        # the local report, see below
+  junit.xml         # the same results as JUnit XML, see below
 ```
 
 Add `raider-results/` to your `.gitignore`. When a run is sharded, the files are named per shard; see [Parallel runs](#parallel-runs).
@@ -120,6 +122,30 @@ raider-reporter report [dir]   # default: raider-results; prints the path, exits
 ```
 
 Set `config.html_report = false` to turn it off. An `index.html` that raider_reporter did not write is never overwritten or removed; a warning is printed instead.
+
+## JUnit report
+
+Every run also writes `raider-results/junit.xml` (`junit-<n>.xml` when sharded), which CI tools can show in their own test views:
+
+```yaml
+# Azure Pipelines
+- task: PublishTestResults@2
+  condition: succeededOrFailed()
+  inputs:
+    testResultsFormat: JUnit
+    testResultsFiles: raider-results/junit*.xml
+
+# GitLab CI
+test:
+  artifacts:
+    when: always
+    reports:
+      junit: raider-results/junit*.xml
+```
+
+GitHub Actions has no built-in view for JUnit files; use a third-party action, or [pull request comments](#pull-request-comments).
+
+There is one suite per spec file. Pending, skipped and quarantined tests count as skipped. Errors outside of tests, such as a spec file that does not load, add one error so the report is not green. If the results folder is kept between runs and the number of shards changes, run `rm -rf raider-results` first so an old report is not published again. Set `config.junit_report = false` to turn it off. A `junit.xml` that raider_reporter did not write is never overwritten or removed; a warning is printed instead.
 
 ## Uploading to Raider
 

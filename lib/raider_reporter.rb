@@ -15,6 +15,7 @@ require_relative "raider_reporter/content_types"
 require_relative "raider_reporter/collector"
 require_relative "raider_reporter/writers/local"
 require_relative "raider_reporter/writers/html"
+require_relative "raider_reporter/writers/junit"
 require_relative "raider_reporter/ci_detector"
 require_relative "raider_reporter/shard_detector"
 require_relative "raider_reporter/event_stream"
@@ -138,6 +139,7 @@ module RaiderReporter
       rescue StandardError => e
         warn("could not write #{configuration.output_dir}: #{e.class}: #{e.message}")
       end
+      write_junit_report(payload)
       write_html_report
       return nil unless configuration.upload?
 
@@ -193,6 +195,15 @@ module RaiderReporter
     rescue StandardError => e
       warn("could not add the recorded steps: #{e.class}: #{e.message}")
       run
+    end
+
+    def write_junit_report(payload)
+      return unless configuration.junit_report
+
+      outside = collector&.framework_counts&.fetch(:errors_outside_tests) || 0
+      Writers::Junit.new(configuration).write(payload, errors_outside_tests: outside)
+    rescue StandardError => e
+      warn("JUnit report failed: #{e.class}: #{e.message}")
     end
 
     def write_html_report
