@@ -69,7 +69,8 @@ RSpec.describe "The installed gem", :e2e do
   end
 
   def in_project(*command)
-    env = { "GEM_HOME" => gems_dir, "GEM_PATH" => [gems_dir, *Gem.path].join(File::PATH_SEPARATOR),
+    path = [*Gem.path.map { |folder| File.join(folder, "bin") }, ENV.fetch("PATH")] # rspec's own folder too: CI keeps its gems in vendor/bundle
+    env = { "GEM_HOME" => gems_dir, "GEM_PATH" => [gems_dir, *Gem.path].join(File::PATH_SEPARATOR), "PATH" => path.join(File::PATH_SEPARATOR),
             "RAIDER_TOKEN" => "tok", "RAIDER_ENDPOINT" => server.url, "RAIDER_QUARANTINE" => "1", "RAIDER_EVENTS_DIR" => nil,
             "RAIDER_SHARD_INDEX" => nil, "TEST_ENV_NUMBER" => nil, "TF_BUILD" => nil,
             "GITHUB_ACTIONS" => "true", "GITHUB_REPOSITORY" => "RaiderHQ/demo", "GITHUB_RUN_ID" => "99", "GITHUB_RUN_ATTEMPT" => "1",
