@@ -1,0 +1,26 @@
+module RaiderReporter
+  class EventStream
+    VERSION: Integer
+    OPEN_FLAGS: Integer
+
+    type test = { id: String, file: String, line: Integer?, description: String?, full_name: String? }
+
+    @file: File?
+    @warn: warner
+
+    def self.open: (warn: warner, ?env: _Env, ?shard: json_object?) -> EventStream?
+
+    def initialize: (File file, warn: warner) -> void
+    def plan: (Array[test] tests) -> void
+    def started: (test test) -> void
+    def finished: (id: String, status: String, duration_ms: Integer, attempts: Integer) -> void
+    def done: () -> void
+    def close: () -> void
+
+    private
+
+    def test_fields: (test test) -> Hash[Symbol, untyped]
+    def cap: (untyped value) -> String?
+    def emit: (String type, **untyped fields) -> void
+  end
+end

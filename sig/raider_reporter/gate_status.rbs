@@ -1,0 +1,25 @@
+module RaiderReporter
+  class GateStatus
+    CONTEXT: String
+    AZURE_NAME: String
+    TIMEOUT: Integer
+    GITHUB_STATES: Hash[Symbol, String]
+    AZURE_STATES: Hash[Symbol, String]
+
+    @env: _Env
+    @warn: warner
+    @provider: (:github | :azure)?
+    @sha: String?
+    @azure_url: String?
+
+    def initialize: (env: _Env, warn: warner) -> void
+    def active?: () -> bool
+    def post: (Symbol state, String? description, ?target_url: String?) -> nil
+
+    private
+
+    def detect: () -> (:github | :azure)?
+    def github_client: () -> Comment::GithubClient
+    def azure_client: () -> Comment::AzureClient
+  end
+end

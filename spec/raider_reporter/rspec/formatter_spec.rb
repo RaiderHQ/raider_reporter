@@ -5,7 +5,7 @@ require "rbconfig"
 require "raider_reporter/rspec/formatter"
 require_relative "../../support/fake_raider"
 
-RSpec.describe "RaiderReporter::RSpec::Formatter" do
+RSpec.describe "RaiderReporter::RSpec::Formatter", :integration do
   let(:lib_dir) { File.expand_path("../../../lib", __dir__) }
   let(:fixture) { File.expand_path("../../fixtures/sample_suite/sample_spec.rb", __dir__) }
 

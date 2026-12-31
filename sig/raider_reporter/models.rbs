@@ -1,0 +1,71 @@
+module RaiderReporter
+  SCHEMA_VERSION: Integer
+  STATUSES: Array[String]
+  COMPARISON_STATUSES: Array[String]
+
+  class Failure < Data
+    attr_reader message: String?
+    attr_reader exception_class: String
+    attr_reader backtrace: Array[String]
+    attr_reader app_frame: String?
+
+    def self.new: (message: String?, exception_class: String, backtrace: Array[String], ?app_frame: String?) -> instance
+  end
+
+  class Attachment < Data
+    attr_reader name: String
+    attr_reader source_path: String
+    attr_reader content_type: String
+    attr_reader attempt: Integer?
+
+    def self.new: (name: String, source_path: String, content_type: String, ?attempt: Integer?) -> instance
+  end
+
+  class TestResult < Data
+    attr_reader identifier: String
+    attr_reader full_name: String
+    attr_reader file_path: String
+    attr_reader line_number: Integer?
+    attr_reader status: String
+    attr_reader duration_ms: Integer
+    attr_reader attempts: Integer
+    attr_reader tags: Array[String]
+    attr_reader failure: Failure?
+    attr_reader attachments: Array[Attachment]
+    attr_reader steps: json_object?
+    attr_reader comparisons: Array[Comparison]?
+
+    def self.new: (**untyped fields) -> instance
+    def with: (**untyped fields) -> TestResult
+  end
+
+  class Comparison < Data
+    attr_reader name: String
+    attr_reader status: String
+    attr_reader baseline: String
+    attr_reader diff_pixels: Integer?
+    attr_reader diff_ratio: Numeric?
+    attr_reader threshold: Numeric?
+    attr_reader max_diff_pixels: Integer?
+    attr_reader max_diff_ratio: Numeric?
+    attr_reader expected_size: [ Integer, Integer ]?
+    attr_reader actual_size: [ Integer, Integer ]?
+
+    def self.new: (**untyped fields) -> instance
+    def to_h: () -> json_object
+  end
+
+  class Run < Data
+    attr_reader client_run_id: String
+    attr_reader started_at: Time?
+    attr_reader finished_at: Time?
+    attr_reader ci: json_object?
+    attr_reader git: json_object?
+    attr_reader environment: json_object
+    attr_reader results: Array[TestResult]
+    attr_reader shard: json_object?
+
+    def self.new: (client_run_id: String, started_at: Time?, finished_at: Time?, ci: json_object?, git: json_object?, environment: json_object, results: Array[TestResult], shard: json_object?) -> instance
+    def with: (**untyped fields) -> Run
+  end
+end

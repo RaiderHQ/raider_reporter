@@ -5,7 +5,7 @@ require "rbconfig"
 require "tmpdir"
 require_relative "../support/fake_raider"
 
-RSpec.describe "raider-reporter exec" do
+RSpec.describe "raider-reporter exec", :integration do
   let(:lib_dir) { File.expand_path("../../lib", __dir__) }
   let(:exe) { File.expand_path("../../exe/raider-reporter", __dir__) }
   let(:clean_env) do

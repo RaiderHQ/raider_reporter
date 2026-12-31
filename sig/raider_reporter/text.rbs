@@ -1,0 +1,8 @@
+module RaiderReporter
+  module Text
+    MAX_MESSAGE: Integer
+    MAX_BACKTRACE: Integer
+
+    def self.utf8: (untyped value) -> String
+  end
+end

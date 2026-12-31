@@ -1,0 +1,11 @@
+module RaiderReporter
+  module ExecSummary
+    ENV_NAME: String
+    KEYS: Array[String]
+    CONFLICT: Hash[String, bool]
+
+    def self?.write: (String path, framework_failures: Integer, quarantined: Integer, errors_outside_tests: Integer, ?pid: Integer) -> void
+    def self?.read: (String path) -> Hash[String, Integer]?
+    def self?.parse: (String text) -> json_object?
+  end
+end

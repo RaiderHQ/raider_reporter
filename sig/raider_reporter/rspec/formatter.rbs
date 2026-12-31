@@ -1,0 +1,35 @@
+module RaiderReporter
+  module RSpec
+    # Notifications and examples are RSpec's own objects, which have no signatures
+    class Formatter
+      NON_TAG_KEYS: Array[Symbol]
+      MAX_MESSAGE: Integer
+      MAX_BACKTRACE: Integer
+
+      @output: untyped
+      @collector: Collector
+
+      def initialize: (untyped output) -> void
+      def start: (untyped notification) -> void
+      def example_started: (untyped notification) -> void
+      def example_passed: (untyped notification) -> void
+      def example_failed: (untyped notification) -> void
+      def example_pending: (untyped notification) -> void
+      def dump_summary: (untyped notification) -> void
+      def close: (untyped notification) -> void
+
+      private
+
+      def record: (untyped example, String status) -> void
+      def planned_tests: () -> Array[EventStream::test]
+      def event_test: (untyped example) -> EventStream::test
+      def errors_outside_tests: (untyped notification) -> Integer
+      def failure_for: (Exception? exception) -> Failure?
+      def raw_backtrace: (untyped exception) -> Array[String]?
+      def relativize: (Array[String] backtrace) -> Array[String]
+      def app_frame_for: (Exception exception) -> String?
+      def utf8: (untyped value) -> String
+      def guard: () { () -> void } -> void
+    end
+  end
+end

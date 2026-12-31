@@ -1,0 +1,35 @@
+module RaiderReporter
+  class GateClient
+    class InvalidResponse < StandardError
+    end
+
+    PATH: String
+    TIMEOUT: Integer
+    STATES: Array[String]
+    NETWORK_ERRORS: Array[singleton(StandardError)]
+
+    class Response < Data
+      attr_reader kind: Symbol
+      attr_reader data: untyped
+      attr_reader code: Integer?
+      attr_reader reason: String?
+
+      def self.new: (kind: Symbol, data: untyped, code: Integer?, reason: String?) -> instance
+    end
+
+    @endpoint: String?
+    @token: String?
+
+    def initialize: (endpoint: String?, token: String?) -> void
+    def fetch: (String build_key) -> Response
+
+    private
+
+    def request: (String build_key) -> Net::HTTPResponse
+    def classify: (Net::HTTPResponse response) -> Response
+    def parse: (String? body) -> Response
+    def valid?: (untyped data) -> bool
+    def error_response: (Integer code, String message) -> Response
+    def redact: (String text) -> String
+  end
+end

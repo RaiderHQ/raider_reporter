@@ -1,0 +1,12 @@
+module RaiderReporter
+  module AzureEnv
+    MACRO: Regexp
+
+    def self?.value: (_Env env, String name) -> String?
+    def self?.azure?: (_Env env) -> bool
+    def self?.collection_base: (_Env env) -> String?
+    def self?.azure_repos_pr?: (_Env env) -> bool
+    def self?.pull_request_api_url: (_Env env, Integer? number) -> String?
+    def self?.strip_heads: (String? ref) -> String?
+  end
+end

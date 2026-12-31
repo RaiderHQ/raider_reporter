@@ -21,7 +21,34 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
           bundler-cache: true
-      - run: bundle exec rspec
+      - run: bundle exec rake unit
+      - run: bundle exec rake integration
+      - run: bundle exec rake e2e
+
+  style:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - run: bundle exec rubocop
+      - run: bundle exec reek . # with a path: bare `reek` reads stdin when there is no terminal
+
+  types:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "4.0"
+          bundler-cache: true
+      - run: bundle exec steep check
 
   security:
     runs-on: ubuntu-latest
@@ -33,7 +60,6 @@ jobs:
           bundler-cache: true
       - run: bundle exec bundler-audit check --update
       - run: bundle exec ruby-audit check
-      - run: bundle exec rubocop
 
   osv-scanner:
     runs-on: ubuntu-latest

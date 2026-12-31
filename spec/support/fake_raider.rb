@@ -49,10 +49,10 @@ class FakeRaider
       key, value = line.split(":", 2)
       headers[key.downcase] = value.to_s.strip
     end
-    socket.read(headers["content-length"].to_i) if headers["content-length"]
-    @requests << { method: method, path: path, headers: headers }
-    status, body = @handler.call(method, path)
-    respond(socket, status, body.to_s)
+    body = socket.read(headers["content-length"].to_i) if headers["content-length"]
+    @requests << { method: method, path: path, headers: headers, body: body }
+    status, reply = @handler.call(method, path)
+    respond(socket, status, reply.to_s)
   rescue IOError, SystemCallError
     nil
   ensure

@@ -1,0 +1,80 @@
+# setup-ruby's bundler-cache installs gems into vendor/bundle inside the checkout
+exclude_paths:
+  - vendor
+
+detectors:
+  Attribute:
+    enabled: false
+
+  BooleanParameter:
+    enabled: false
+
+  ControlParameter:
+    enabled: false
+
+  DataClump:
+    enabled: false
+
+  DuplicateMethodCall:
+    enabled: false
+
+  FeatureEnvy:
+    enabled: false
+
+  IrresponsibleModule:
+    enabled: false
+
+  LongParameterList:
+    enabled: false
+
+  ManualDispatch:
+    enabled: false
+
+  NestedIterators:
+    enabled: false
+
+  NilCheck:
+    enabled: false
+
+  RepeatedConditional:
+    enabled: false
+
+  TooManyMethods:
+    enabled: false
+
+  TooManyStatements:
+    enabled: false
+
+  UncommunicativeVariableName:
+    enabled: false
+
+  UnusedParameters:
+    enabled: false
+
+  UtilityFunction:
+    enabled: false
+
+  # Baseline of warnings that predate reek in CI (2026-12-30). Remove an entry when its code is reworked.
+  InstanceVariableAssumption:
+    exclude:
+      - "RaiderReporter::Collector"
+      - "RaiderReporter::GateStatus"
+  TooManyConstants:
+    exclude:
+      - "RaiderReporter::CLI"
+      - "RaiderReporter::Gate"
+      - "RaiderReporter::Writers::Html"
+      - "RaiderReporter::Writers::Junit"
+  TooManyInstanceVariables:
+    exclude:
+      - "RaiderReporter::Collector"
+      - "RaiderReporter::Configuration"
+      - "RaiderReporter::Exec"
+      - "RaiderReporter::Gate"
+      - "RaiderReporter::GateStatus"
+  UncommunicativeMethodName:
+    exclude:
+      - "RaiderReporter::FailedSteps#spec_sha256"
+      - "RaiderReporter::RSpec::Formatter#utf8"
+      - "RaiderReporter::Text#self.utf8"
+      - "RaiderReporter::Writers::Html#h"

@@ -1,0 +1,36 @@
+module RaiderReporter
+  module Comment
+    class GithubClient
+      class Error < StandardError
+      end
+
+      class Forbidden < Error
+      end
+
+      MAX_PAGES: Integer
+      PER_PAGE: Integer
+      DESCRIPTION_LIMIT: Integer
+      DEFAULT_API_URL: String
+
+      @token: String?
+      @repository: String?
+      @api_url: String
+      @timeout: Integer
+
+      def self.api_url: (_Env env) -> String
+
+      def initialize: (token: String?, repository: String?, ?api_url: String, ?timeout: Integer) -> void
+      def upsert_comment: (Integer pr_number, String body, String marker) -> untyped
+      def set_status: (String? sha, state: String, target_url: String?, description: String?, context: String) -> nil
+
+      private
+
+      def find_comment: (Integer pr_number, String marker) -> untyped
+      def ours?: (untyped comment, String marker) -> bool
+      def redact: (String? text) -> String
+      def request: (Symbol verb, String path, ?body: String?, ?payload: Hash[Symbol, untyped]?) -> untyped
+      def build_request: (Symbol verb, URI::HTTP uri, Hash[Symbol, untyped]? json) -> Net::HTTPRequest
+      def handle: (Net::HTTPResponse response) -> untyped
+    end
+  end
+end

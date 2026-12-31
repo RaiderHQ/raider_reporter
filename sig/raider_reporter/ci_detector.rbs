@@ -1,0 +1,28 @@
+module RaiderReporter
+  class CiDetector
+    PR_EVENTS: Array[String]
+
+    @env: _Env
+    @git: untyped
+    @event_reader: ^() -> json_object?
+    @event: json_object?
+
+    def initialize: (?env: _Env, ?git: untyped, ?event_reader: (^() -> json_object?)?) -> void
+    def ci: () -> json_object?
+    def git: () -> json_object?
+
+    private
+
+    def azure_ci: () -> json_object
+    def azure_pull_request: () -> json_object?
+    def event: () -> json_object?
+    def default_branch: () -> String?
+    def pull_request: () -> json_object?
+    def commit_message: (json_object? pr) -> String?
+    def merge_commit?: () -> bool
+    def branch: () -> String?
+    def azure_branch: () -> String?
+    def sha: () -> String?
+    def git_command: (*String args) -> String?
+  end
+end

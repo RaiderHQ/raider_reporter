@@ -1,0 +1,12 @@
+module RaiderReporter
+  module ContentTypes
+    TRACE: String
+    BY_EXTENSION: Hash[String, String]
+    BY_SYMBOL: Hash[Symbol, String]
+    MIME: Regexp
+
+    def self?.trace?: (String? content_type) -> bool
+    def self?.video?: (String? content_type) -> bool
+    def self?.resolve: ((String | Symbol)? type, String | Pathname path) -> String
+  end
+end

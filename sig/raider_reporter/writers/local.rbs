@@ -1,0 +1,14 @@
+module RaiderReporter
+  module Writers
+    class Local
+      @config: Configuration
+
+      def initialize: (Configuration config) -> void
+      def write: (Payload payload) -> String
+
+      private
+
+      def clean: (String dir, Payload payload) -> void
+    end
+  end
+end

@@ -11,3 +11,6 @@ gem "webmock", "~> 3.26"
 gem "bundler-audit", "~> 0.9"
 gem "ruby_audit", "~> 3.0"
 gem "rubocop", "~> 1.75", require: false
+gem "rubocop-rspec", "~> 3.0", require: false
+gem "reek", "~> 6.5", require: false
+gem "steep", "~> 2.0", require: false

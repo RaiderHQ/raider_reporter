@@ -1,0 +1,29 @@
+module RaiderReporter
+  class Exec
+    USAGE: String
+    USAGE_ERROR: Integer
+    NOT_STARTED: Integer
+    FORWARDED: Array[String]
+    IGNORED: Array[String]
+
+    @command: Array[String]
+    @err: _Output
+    @pid: Integer?
+    @code: Integer?
+    @pending: String?
+
+    def self.quarantined_only?: (Hash[String, Integer]? summary) -> bool
+
+    def initialize: (Array[String] command, ?err: _Output) -> void
+    def run: () -> Integer
+
+    private
+
+    def run_with: (String summary_path) -> untyped
+    def start: (String summary_path) -> Integer?
+    # The exit code is only nil for a stopped process, which wait2 does not report
+    def wait: () -> untyped
+    def forward: (String signal) -> void
+    def install_traps: () -> Hash[String, untyped]
+  end
+end

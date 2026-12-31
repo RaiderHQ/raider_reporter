@@ -1,0 +1,43 @@
+module RaiderReporter
+  class CLI
+    MARKER: String
+    CONTEXT: String
+    GITHUB_REQUIRED_ENV: Array[String]
+    REQUIRED_ENV: Array[String]
+    AZURE_REQUIRED_ENV: Array[String]
+    THREAD_STATUS: Hash[String, String]
+    AZURE_STATES: Hash[String, String]
+    TOKEN_HINT: String
+    STATUS_STATES: Hash[String, String]
+    FALLBACK_DESCRIPTIONS: Hash[String, String]
+    USAGE: String
+
+    @argv: Array[String]
+    @env: _Env
+    @out: _Output
+    @err: _Output
+
+    def initialize: (Array[String] argv, ?env: _Env, ?out: _Output, ?err: _Output) -> void
+    def run: () -> Integer
+
+    private
+
+    def run_exec: () -> Integer
+    def run_gate: () -> Integer
+    def run_reporting: () -> Integer
+    def report: () -> Integer
+    def comment: () -> void
+    def github_comment: () -> void
+    def azure_comment: () -> void
+    def azure_missing_message: (Array[String] missing) -> String
+    def publish_azure: (json_object pr, String build_key) -> void
+    def azure_pr_url: (json_object pr) -> String?
+    def azure_forbidden_message: () -> String
+    def azure_org: () -> String?
+    def publish: (json_object pr, String build_key) -> void
+    def api_url: () -> String
+    def description: (Comment::SummaryClient::Summary summary) -> String?
+    def headline_counts: (String? markdown) -> String?
+    def notice: (String message) -> nil
+  end
+end

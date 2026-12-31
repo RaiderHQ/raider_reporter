@@ -1,0 +1,29 @@
+module RaiderReporter
+  module Comment
+    class SummaryClient
+      class Summary < Data
+        attr_reader state: String
+        attr_reader markdown: String
+        attr_reader url: String
+
+        def self.new: (state: String, markdown: String, url: String) -> instance
+      end
+
+      attr_reader last_error: String?
+
+      @endpoint: String?
+      @token: String?
+      @timeout: Integer
+
+      def initialize: (endpoint: String?, token: String?, ?timeout: Integer) -> void
+      def fetch: (String build_key) -> Summary?
+
+      private
+
+      def summary_uri: (String build_key) -> URI::HTTP
+      def parse: (Net::HTTPResponse response) -> Summary?
+      def build_summary: (String? text) -> Summary?
+      def fail_with: (String reason) -> nil
+    end
+  end
+end

@@ -1,0 +1,46 @@
+module RaiderReporter
+  class Gate
+    PREFIX: String
+    PASSED: Integer
+    FAILED: Integer
+    NO_VERDICT: Integer
+    DEFAULT_TIMEOUT: Integer
+    TIMEOUT_RANGE: Range[Integer]
+    INTERVAL: Integer
+    PROGRESS_EVERY: Integer
+    LABELS: Hash[String, String]
+    MARKS: Hash[String, String]
+    USAGE: String
+
+    @env: _Env
+    @out: _Output
+    @err: _Output
+    @clock: ^() -> Float
+    @sleeper: ^(Numeric seconds) -> untyped
+    @status: GateStatus?
+    @url: String?
+    @detail: String?
+    @last_progress: Float?
+
+    def initialize: (?env: _Env, ?out: _Output, ?err: _Output, ?clock: (^() -> Float)?, ?sleeper: (^(Numeric seconds) -> untyped)?) -> void
+    def run: () -> Integer
+
+    private
+
+    def parse_timeout: () -> Integer?
+    def poll: (GateClient client, String build_key, Integer timeout) -> GateClient::Response?
+    def pending?: (GateClient::Response response) -> bool
+    def note: (GateClient::Response response) -> void
+    def pending_detail: (json_object data) -> String
+    def finish: (GateClient::Response? response, Integer timeout) -> Integer
+    def report: (json_object data) -> Integer
+    def report_failed: (Array[json_object] failed) -> Integer
+    def rule_line: (json_object rule) -> String
+    def rule_text: (json_object rule) -> String
+    def remember_url: (json_object data) -> void
+    def refuse: (String message) -> Integer
+    def no_verdict: (String? message) -> Integer
+    def say: (_Output io, String text) -> void
+    def redact: (String text) -> String
+  end
+end
