@@ -7,22 +7,39 @@ on:
   push:
     tags: ["v*"]
 
-permissions:
-  id-token: write # RubyGems trusted publishing (OIDC)
-  contents: write # rubygems/release-gem tags and creates the GitHub release assets
+permissions: {} # each job asks for its own
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    if: github.repository_owner == 'RaiderHQ'
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
+        with:
+          ruby-version: "4.0"
+      - run: bundle install # no saved gems in a release
+      - run: bundle exec rspec
+
   release:
+    needs: test
     runs-on: ubuntu-latest
     if: github.repository_owner == 'RaiderHQ'
     environment:
       name: rubygems.org
       url: https://rubygems.org/gems/raider_reporter
+    permissions:
+      id-token: write # RubyGems trusted publishing (OIDC)
+      contents: write # rubygems/release-gem tags and creates the GitHub release assets
     steps:
-      - uses: actions/checkout@v4
-      - uses: ruby/setup-ruby@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: ruby/setup-ruby@34b365e1e32b15356c6b9ac5c747c8bcfc9ffd5b # v1.353.0
         with:
           ruby-version: "4.0"
-          bundler-cache: true
-      - run: bundle exec rspec
-      - uses: rubygems/release-gem@v1
+          bundler-cache: false # a saved gem could put other code into what gets published
+      - run: bundle install
+      - uses: rubygems/release-gem@2654a0fe0dc39725c07fe84d7fe863a084f2424e # v1.5.0

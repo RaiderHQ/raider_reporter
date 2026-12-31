@@ -22,5 +22,6 @@ this gem, and do not run `gem push` by hand.
 
 1. Update `lib/raider_reporter/version.rb` and the `CHANGELOG.md` heading in a pull request and merge it.
 2. Publish a GitHub release for the tag `vX.Y.Z` (or push the tag `vX.Y.Z`).
-3. The `Release` workflow runs `bundle exec rspec` and then `rubygems/release-gem@v1`, which builds the gem, pushes it
-   to rubygems.org and tags the release.
+3. The `Release` workflow first runs `bundle exec rspec` in a job that can only read the repository. If that passes, a
+   second job runs `rubygems/release-gem`, which builds the gem, pushes it to rubygems.org and tags the release. Neither
+   job uses saved gems.
