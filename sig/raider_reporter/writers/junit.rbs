@@ -1,0 +1,40 @@
+module RaiderReporter
+  module Writers
+    class Junit
+      class NotOurs < StandardError
+      end
+
+      MARKER: String
+      HEADER: String
+      MAX_MESSAGE_ATTRIBUTE: Integer
+      OUTSIDE_SUITE: String
+      COLOR: Regexp
+      INVALID: Regexp
+      ESCAPES: Hash[String, String]
+
+      @config: Configuration
+
+      def self.ours?: (String path) -> bool
+
+      def initialize: (Configuration config) -> void
+      def write: (Payload payload, ?errors_outside_tests: Integer) -> String
+
+      private
+
+      def replace: (String path, String xml) -> void
+      def render: (Run run, Integer outside) -> String
+      def suite: (String file, Array[TestResult] tests, Run run) -> String
+      def outside_suite: () -> String
+      def counts: (Array[TestResult] tests, ?errors: Integer) -> Hash[Symbol, Integer]
+      def testcase: (TestResult test) -> String
+      def outcome: (TestResult test) -> String?
+      def failure: (Failure? failure) -> String
+      def classname: (String? file) -> String
+      def seconds: (Integer milliseconds) -> String
+      def first_line: (String? message) -> String?
+      def attrs: (Hash[Symbol, untyped] pairs) -> String
+      def text: (String value) -> String
+      def clean: (untyped value) -> String
+    end
+  end
+end

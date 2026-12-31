@@ -1,0 +1,56 @@
+module RaiderReporter
+  module Writers
+    class Html
+      class ForeignFile < StandardError
+      end
+
+      type loaded_run = { name: String, data: json_object, mtime: Time }
+
+      FILE: String
+      MARKER: String
+      ROW_LIMIT: Integer
+      COMPARISON_KINDS: Array[String]
+      RUN_FILE: Regexp
+      SECTIONS: Array[[ String, String ]]
+      PROVIDERS: Hash[String, String]
+      SHARD_WINDOW: Integer
+      CSS: String
+      JS: String
+
+      def self.ours?: (String path) -> bool
+
+      def write: (String dir) -> String?
+
+      private
+
+      def run_files: (String dir) -> Array[String]
+      def load: (Array[String] files) -> [ Array[loaded_run], Array[String] ]
+      def newest_run: (Array[loaded_run] runs) -> [ Array[untyped], Array[String] ]
+      def meta_of: (loaded_run run) -> json_object
+      def shard_of: (loaded_run run) -> json_object?
+      def same_run?: (loaded_run run, loaded_run newest) -> bool
+      def started_at: (loaded_run run) -> Time
+      def project_name: () -> String
+      def render: (Array[json_object] runs, Array[String] skipped, Array[String] ignored, String project) -> String
+      def totals: (Hash[String, Integer] counts) -> String
+      def meta_line: (Array[json_object] meta) -> String
+      def ci_link: (json_object ci) -> String
+      def run_duration: (Array[json_object] meta) -> String?
+      def time: (untyped value) -> Time?
+      def filter_box: () -> String
+      def section: (String status, String label, Array[json_object] results) -> String
+      def row: (json_object result) -> String
+      def failure: (untyped failure) -> String
+      def comparisons_block: (json_object result) -> String
+      def failed_comparison: (json_object comparison, untyped list) -> String
+      def comparison_difference: (json_object comparison) -> String
+      def comparison_summary: (Array[json_object] comparisons) -> String
+      def attachments: (untyped list) -> String
+      def trace_label: (untyped attempt) -> String
+      def safe_href: (untyped path) -> String?
+      def footer: (Array[String] skipped, Array[String] ignored) -> String
+      def format_ms: (Integer ms) -> String
+      def h: (untyped value) -> String
+    end
+  end
+end

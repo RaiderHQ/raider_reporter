@@ -1,0 +1,19 @@
+module RaiderReporter
+  NUL: String
+  NUL_REPLACEMENT: String
+
+  module Quarantine
+    PATH: String
+    TIMEOUT: Integer
+    EMPTY: Set[String]
+
+    class Unavailable < StandardError
+    end
+
+    def self.load: (Configuration config, warn: warner) -> Set[String]
+    def self.warning: (String reason, ?token: String?) -> String
+    def self.fetch: (Configuration config) -> Array[String]
+    def self.keys: (String? body) -> Array[String]
+    def self.redact: (String text, String? token) -> String
+  end
+end

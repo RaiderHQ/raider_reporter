@@ -1,0 +1,29 @@
+module RaiderReporter
+  class Configuration
+    TRUTHY: Array[String]
+    DEFAULT_MAX_VIDEO_BYTES: Integer
+    DEFAULT_MAX_TRACE_BYTES: Integer
+
+    attr_accessor token: String?
+    attr_accessor endpoint: String?
+    attr_accessor output_dir: String
+    attr_accessor clean_output_dir: bool
+    attr_accessor html_report: bool
+    attr_accessor junit_report: bool
+    attr_accessor environment: Hash[untyped, untyped]?
+    attr_accessor max_attachment_bytes: Integer
+    attr_accessor max_video_bytes: Integer
+    attr_accessor max_trace_bytes: Integer
+    attr_accessor quarantine: bool
+    attr_accessor exec_summary_path: String?
+
+    def initialize: (?_Env env) -> void
+    def attachment_limit: (String content_type) -> Integer
+    def upload?: () -> bool
+    def quarantine?: () -> bool
+
+    private
+
+    def present?: (String? value) -> bool
+  end
+end

@@ -1,0 +1,11 @@
+module RaiderReporter
+  module AppFrame
+    MAX_LENGTH: Integer
+
+    def self.from: (Array[String]? backtrace, root: String?) -> String?
+    def self.relativize: (Array[String]? backtrace, root: String?) -> Array[String]
+    def self.relative_path: (String line, String base, Array[String] excluded) -> String?
+    def self.inside_root: (String absolute, String base) -> String?
+    def self.excluded_prefixes: () -> Array[String]
+  end
+end

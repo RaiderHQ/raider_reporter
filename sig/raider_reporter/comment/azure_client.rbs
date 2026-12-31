@@ -1,0 +1,33 @@
+module RaiderReporter
+  module Comment
+    class AzureClient
+      class Error < StandardError
+      end
+
+      class Forbidden < Error
+      end
+
+      API_VERSION: String
+      STATUS_API_VERSION: String
+      PROPERTY: String
+      DESCRIPTION_LIMIT: Integer
+
+      @token: String?
+      @base_url: String
+      @timeout: Integer
+
+      def initialize: (token: String?, base_url: String?, ?timeout: Integer) -> void
+      def upsert_thread: (String markdown, String marker, status: String) -> (:updated | :created)
+      def set_status: (state: String, description: String?, target_url: String?, ?name: String) -> nil
+
+      private
+
+      def find_thread: (String marker) -> untyped
+      def ours?: (untyped thread, String marker) -> bool
+      def redact: (String? text) -> String
+      def request: (Symbol verb, String path, ?Hash[Symbol, untyped]? payload, ?version: String?) -> untyped
+      def build_request: (Symbol verb, URI::HTTP uri, Hash[Symbol, untyped]? json) -> Net::HTTPRequest
+      def handle: (Net::HTTPResponse response) -> untyped
+    end
+  end
+end

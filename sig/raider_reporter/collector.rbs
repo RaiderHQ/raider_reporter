@@ -1,0 +1,46 @@
+module RaiderReporter
+  class Collector
+    COMPARISON_IMAGE_KINDS: Array[String]
+
+    @max_attachment_bytes: Integer
+    @max_video_bytes: Integer
+    @max_trace_bytes: Integer
+    @warn: warner
+    @clock: ^() -> Time
+    @uuid: ^() -> String
+    @quarantine: ^() -> Set[String]
+    @quarantined: Set[String]?
+    @results: Array[TestResult]
+    @pending_attachments: Array[Attachment]?
+    @pending_comparisons: Array[Comparison]
+    @comparison_marks: Hash[String, Integer]
+    @staged: Integer
+    @staging_dir: String?
+    @started_at: Time?
+
+    attr_reader framework_counts: { failures: Integer, errors_outside_tests: Integer }?
+
+    def initialize: (max_attachment_bytes: Integer, warn: warner, ?max_video_bytes: Integer, ?max_trace_bytes: Integer, ?clock: ^() -> Time, ?uuid: ^() -> String, ?quarantine: ^() -> Set[String]) -> void
+    def start_run: () -> void
+    def quarantined?: (String file_path, String full_name) -> bool
+    def record_framework_counts: (failures: Integer, errors_outside_tests: Integer) -> void
+    def quarantined_count: () -> Integer
+    def start_test: () -> void
+    def in_test?: () -> bool
+    def attach: (Attachment attachment) -> bool
+    def compare: (Comparison comparison) -> bool
+    def stage: (String path) -> String
+    def cleanup: () -> void
+    def finish_test: (**untyped fields) -> TestResult
+    def build_test: (**untyped fields) -> TestResult
+    def drop_previous_comparison: (String name) -> void
+    def add_result: (TestResult result) -> TestResult
+    def finish_run: (ci: json_object?, git: json_object?, environment: json_object, ?shard: json_object?) -> Run
+
+    private
+
+    def load_quarantine: () -> Set[String]
+    def keep?: (Attachment attachment) -> bool
+    def limit_for: (String content_type) -> Integer
+  end
+end

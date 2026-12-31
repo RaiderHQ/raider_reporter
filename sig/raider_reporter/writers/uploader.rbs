@@ -1,0 +1,41 @@
+module RaiderReporter
+  module Writers
+    class Uploader
+      class Result < Data
+        attr_reader ok: bool
+        attr_reader url: String?
+        attr_reader run_id: untyped
+        attr_reader build_url: String?
+        attr_reader error: String?
+
+        def self.new: (ok: bool, url: String?, run_id: untyped, build_url: String?, error: String?) -> instance
+      end
+
+      MAX_UPLOAD_ATTACHMENT_BYTES: Integer
+      MAX_UPLOAD_ATTACHMENTS: Integer
+      ERROR_DETAIL_LIMIT: Integer
+
+      @config: Configuration
+      @timeout: Integer
+      @warn: warner | Method
+
+      def initialize: (Configuration config, ?timeout: Integer, ?warn: warner | Method) -> void
+      def upload: (Payload payload) -> Result
+
+      private
+
+      def within_budget: (Payload payload) -> Payload
+      def budgeted: (Array[Payload::entry] entries) -> Hash[Attachment, bool]
+      def size_of: (Payload::entry entry) -> Integer
+      def add_field: (String body, String boundary, String name, String value) -> void
+      def add_file: (String body, String boundary, String name, Attachment attachment) -> void
+      def runs_uri: () -> URI::HTTP
+      def to_result: (Net::HTTPResponse response) -> Result
+      def error_message: (Net::HTTPResponse response) -> String
+      def html?: (Net::HTTPResponse response, String text) -> bool
+      def redact: (String? text) -> String
+      def parse_body: (String? text) -> json_object
+      def present: (untyped value) -> untyped
+    end
+  end
+end

@@ -1,9 +1,61 @@
-# Security linting only. Style cops are intentionally off.
+# RuboCop's normal cops, with the same limits as ruby_raider. Offences that were already there are in
+# .rubocop_todo.yml: remove an entry when its code is reworked.
+inherit_from: .rubocop_todo.yml
+
+plugins:
+  - rubocop-rspec
+
 AllCops:
-  DisabledByDefault: true
   TargetRubyVersion: 3.2
   NewCops: disable
   SuggestExtensions: false
+
+Layout/CaseIndentation:
+  Enabled: false
+
+Layout/ClosingParenthesisIndentation:
+  Enabled: false
+
+Layout/LineLength:
+  Max: 999
+
+Layout/MultilineMethodCallBraceLayout:
+  Enabled: false
+
+Layout/SpaceInsideHashLiteralBraces:
+  Enabled: false
+
+Metrics/AbcSize:
+  Max: 100
+
+Metrics/BlockLength:
+  Max: 150
+  Exclude:
+    - "spec/**/*_spec.rb"
+
+Metrics/BlockNesting:
+  Max: 4
+
+Metrics/ClassLength:
+  Max: 500
+
+Metrics/CyclomaticComplexity:
+  Enabled: false
+
+Metrics/MethodLength:
+  Max: 150
+
+Metrics/ModuleLength:
+  Max: 600
+
+Metrics/ParameterLists:
+  Enabled: false
+
+Metrics/PerceivedComplexity:
+  Enabled: false
+
+Naming/AccessorMethodName:
+  Enabled: false
 
 Security/Open:
   Enabled: true
@@ -25,3 +77,36 @@ Security/IoMethods:
 
 Security/CompoundHash:
   Enabled: true
+
+Style/AsciiComments:
+  Enabled: false
+
+Style/Documentation:
+  Enabled: false
+
+Style/SingleLineBlockParams:
+  Enabled: false
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+RSpec/AnyInstance:
+  Enabled: false
+
+RSpec/ContextWording:
+  Enabled: false
+
+RSpec/DescribeClass:
+  Enabled: false
+
+RSpec/ExampleLength:
+  Max: 20
+
+RSpec/MessageSpies:
+  Enabled: false
+
+RSpec/MultipleDescribes:
+  Enabled: false
+
+RSpec/MultipleExpectations:
+  Max: 5

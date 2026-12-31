@@ -1,0 +1,18 @@
+module RaiderReporter
+  class ShardDetector
+    @env: _Env
+    @job: String?
+
+    def initialize: (?env: _Env, ?job: String?) -> void
+    def shard: () -> json_object?
+
+    private
+
+    def composed: () -> [ Integer, Integer?, String ]?
+    def outer: () -> [ Integer, Integer? ]?
+    def azure_parallel: () -> [ Integer, Integer? ]?
+    def explicit: () -> [ Integer, Integer? ]?
+    def parallel_tests: () -> [ Integer, Integer? ]?
+    def positive: (String? value) -> Integer?
+  end
+end

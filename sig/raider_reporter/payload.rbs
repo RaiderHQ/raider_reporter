@@ -1,0 +1,29 @@
+module RaiderReporter
+  class Payload
+    MODES: Array[Symbol]
+    MAX_COMPARISONS: Integer
+
+    type entry = { attachment: Attachment, part: String, path: String }
+
+    attr_reader run: Run
+
+    @attachment_entries: Array[entry]?
+
+    def initialize: (Run run) -> void
+    def to_h: (mode: Symbol) -> json_object
+    def shard_index: () -> Integer?
+    def attachments_dir: () -> String
+    def run_file: () -> String
+    def junit_file: () -> String
+    def schema_version: () -> Integer
+    def attachment_entries: () -> Array[entry]
+
+    private
+
+    def run_hash: () -> json_object
+    def result_hash: (TestResult result) -> json_object
+    def comparisons_hash: (Array[Comparison] comparisons) -> Array[json_object]
+    def failure_hash: (Failure failure) -> json_object
+    def attachment_hash: (entry entry, Symbol mode) -> json_object
+  end
+end

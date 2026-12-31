@@ -1,0 +1,5 @@
+module RaiderReporter
+  module GithubEvent
+    def self.load: (?_Env env) -> json_object?
+  end
+end

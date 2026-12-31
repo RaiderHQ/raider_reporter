@@ -1,0 +1,11 @@
+# The few parts of RSpec the formatter uses. RSpec ships no signatures of its own.
+module RSpec
+  def self.configuration: () -> untyped
+  def self.world: () -> untyped
+
+  module Core
+    module Formatters
+      def self.register: (untyped formatter_class, *Symbol notifications) -> void
+    end
+  end
+end

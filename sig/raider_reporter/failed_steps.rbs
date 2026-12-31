@@ -1,0 +1,35 @@
+module RaiderReporter
+  class FailedSteps
+    MAX_SIDECAR_BYTES: Integer
+    MAX_ITEMS: Integer
+    MAX_TITLE: Integer
+    FRAME: Regexp
+    OPEN_FLAGS: Integer
+
+    class Unusable < StandardError
+    end
+
+    @root: String
+    @warn: warner
+    @warned: bool
+
+    def self.apply: (Run run, root: String, warn: warner) -> Run
+
+    def initialize: (root: String, warn: warner) -> void
+    def steps_for: (TestResult result) -> json_object?
+
+    private
+
+    def safe_relative?: (String file) -> bool
+    def read_sidecar: (String file) -> json_object?
+    def read_capped: (String path) -> String
+    def current_ranges: (json_object sidecar, String file) -> Array[json_object]?
+    def valid_ranges: (untyped map) -> untyped
+    def valid_range?: (untyped range) -> bool
+    def spec_sha256: (String file) -> String?
+    def failing_line: (Failure failure, String file) -> Integer?
+    def build: (Array[json_object] ranges, Integer? line) -> json_object?
+    def title: (json_object range) -> String?
+    def warn_once: (String file, StandardError error) -> void
+  end
+end

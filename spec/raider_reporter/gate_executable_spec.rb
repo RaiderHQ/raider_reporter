@@ -6,7 +6,7 @@ require "rbconfig"
 require "socket"
 require_relative "../support/fake_raider"
 
-RSpec.describe "raider-reporter gate (child process)" do
+RSpec.describe "raider-reporter gate (child process)", :integration do
   let(:lib_dir) { File.expand_path("../../lib", __dir__) }
   let(:exe) { File.expand_path("../../exe/raider-reporter", __dir__) }
   let(:ci_env) do

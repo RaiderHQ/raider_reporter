@@ -1,0 +1,51 @@
+module RaiderReporter
+  # What the gem needs of ENV, so a Hash works too
+  interface _Env
+    def []: (String name) -> String?
+    def key?: (String name) -> bool
+  end
+
+  # IO and StringIO
+  interface _Output
+    def puts: (*untyped) -> void
+  end
+
+  type json_object = Hash[String, untyped]
+  type warner = ^(String message) -> untyped
+
+  COMPARISON_NAME: Regexp
+  COMPARISON_NAME_MAX: Integer
+  COMPARISON_BASELINE_MAX: Integer
+
+  self.@configuration: Configuration?
+  self.@collector: Collector?
+  self.@event_stream: EventStream?
+  self.@project_root: String?
+  self.@quarantined_keys: Set[String]?
+
+  def self.collector: () -> Collector?
+  def self.project_root: () -> String?
+  def self.event_stream: () -> EventStream?
+  def self.configuration: () -> Configuration
+  def self.configure: () { (Configuration) -> void } -> void
+  def self.reset!: () -> void
+  def self.start_collector!: () -> Collector
+  def self.quarantined_keys: () -> Set[String]
+  def self.attach: (String | Symbol name, String | Pathname path, ?type: (String | Symbol)?, ?attempt: Integer?) -> bool
+  def self.comparison: (?name: untyped, ?status: untyped, ?baseline: untyped, ?diff_pixels: untyped, ?diff_ratio: untyped, ?threshold: untyped, ?max_diff_pixels: untyped, ?max_diff_ratio: untyped, ?expected_size: untyped, ?actual_size: untyped) -> bool
+  def self.warn: (String message) -> void
+  def self.finish!: (?_Output output) -> nil
+  def self.test_key: (String? file_path, String? full_name) -> String
+
+  private
+
+  def self.comparison_problem: (untyped name, untyped status, untyped baseline, Array[untyped] numbers, untyped max_diff_ratio, Array[untyped] sizes) -> String?
+  def self.valid_size?: (untyped size) -> bool
+  def self.write_exec_summary: () -> void
+  def self.with_failed_steps: (Run run) -> Run
+  def self.write_junit_report: (Payload payload) -> void
+  def self.write_html_report: () -> void
+  def self.success_line: (Writers::Uploader::Result result) -> String
+  def self.dry_run?: () -> untyped
+  def self.default_environment: () -> Hash[String, untyped]
+end
