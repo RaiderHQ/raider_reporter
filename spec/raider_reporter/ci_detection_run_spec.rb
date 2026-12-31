@@ -196,7 +196,7 @@ RSpec.describe "CI detection in a test run", :integration do
       "parallel_tests' first process" => [{ "TEST_ENV_NUMBER" => "", "PARALLEL_TEST_GROUPS" => "2" }, 1, 2, "local#1"],
       "parallel_tests' second process" => [{ "TEST_ENV_NUMBER" => "2", "PARALLEL_TEST_GROUPS" => "2" }, 2, 2, "local#2"],
       "a matrix leg that runs parallel_tests" => [{ "RAIDER_SHARD_INDEX" => "2", "RAIDER_SHARD_TOTAL" => "2",
-                                                    "TEST_ENV_NUMBER" => "2", "PARALLEL_TEST_GROUPS" => "2" }, 4, 4, "local#2.2"] }.each do |label, (env, index, total, name)|
+                                                    "TEST_ENV_NUMBER" => "", "PARALLEL_TEST_GROUPS" => "2" }, 3, 4, "local#2.1"] }.each do |label, (env, index, total, name)|
       it "writes the files of shard #{index} for #{label}" do
         shard = recorded(env, "run-#{index}.json")["shard"]
 
