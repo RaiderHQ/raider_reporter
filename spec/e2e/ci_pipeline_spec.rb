@@ -118,7 +118,7 @@ RSpec.describe "The installed gem in a pipeline", :e2e do
 
   { "the token is rejected" => [[401, {}], "token rejected (HTTP 401)"],
     "the build is unknown" => [[404, {}], "build not found (did the tests upload?)"],
-    "the answer makes no sense" => [[200, { "state" => "maybe" }], "RaiderReporter::GateClient::InvalidResponse: invalid gate response"],
+    "the answer makes no sense" => [[200, { "state" => "maybe", "rules" => [] }], "RaiderReporter::GateClient::InvalidResponse: invalid gate response"],
     "Raider stays unavailable" => [[503, {}], "no verdict after 1s (HTTP 503)"] }.each do |label, (reply, reason)|
     it "gives no verdict and clears the pending status when #{label}" do
       routes["GET /api/v1/builds/gate"] = reply

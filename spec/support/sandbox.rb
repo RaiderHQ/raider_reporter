@@ -13,6 +13,8 @@ module Sandbox
   ROOT = File.expand_path("../..", __dir__)
   LIB = File.join(ROOT, "lib")
   EXE = File.join(ROOT, "exe", "raider-reporter")
+  # Where programs look for the user's settings besides HOME, and options added to every run.
+  SETTINGS = /\A(XDG_|SPEC_OPTS\z|GEMRC\z|GEM_SPEC_CACHE\z)/
   INHERITED = /\A(RAIDER_|GITHUB_|SYSTEM_|BUILD_|GIT_|TF_BUILD\z|TEST_ENV_NUMBER\z|PARALLEL_TEST|(?i:https?_proxy)\z)/
 
   def self.included(group)
@@ -26,7 +28,7 @@ module Sandbox
   end
 
   def clean_env(extra = {})
-    ENV.keys.grep(INHERITED).to_h { |name| [name, nil] }.merge(
+    ENV.keys.grep(Regexp.union(INHERITED, SETTINGS)).to_h { |name| [name, nil] }.merge(
       "HOME" => home, "USERPROFILE" => home,
       "GEM_HOME" => Gem.dir, "GEM_PATH" => Gem.path.join(File::PATH_SEPARATOR),
       "GIT_CONFIG_GLOBAL" => File::NULL, "GIT_CONFIG_NOSYSTEM" => "1", "GIT_CEILING_DIRECTORIES" => sandbox,

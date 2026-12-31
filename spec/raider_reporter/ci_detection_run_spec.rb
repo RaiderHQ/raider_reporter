@@ -87,6 +87,13 @@ RSpec.describe "CI detection in a test run", :integration do
       expect(run["ci"]).to eq("provider" => "github_actions", "build_id" => "99", "attempt" => "3", "job" => "tests")
     end
 
+    it "sends no repository name when it is empty" do
+      run = recorded(env.merge("GITHUB_REPOSITORY" => ""))
+
+      expect(run["ci"]["provider"]).to eq("github_actions")
+      expect(run["ci"]).not_to have_key("repository")
+    end
+
     %w[pull_request pull_request_target].each do |name|
       it "records the head of a #{name} and the author's commit message, not the merge commit's" do
         merge_checkout
