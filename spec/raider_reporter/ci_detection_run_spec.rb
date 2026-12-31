@@ -102,6 +102,20 @@ RSpec.describe "CI detection in a test run", :integration do
       end
     end
 
+    it "uses the merge commit's message when the pull request's last commit has none" do
+      merge_checkout
+      git("checkout", "--quiet", "topic")
+      git("commit", "--quiet", "--allow-empty", "--allow-empty-message", "-m", "")
+      git("checkout", "--quiet", "main")
+      git("merge", "--quiet", "--no-ff", "topic", "-m", "Merge the unnamed work")
+      path = event("pull_request" => { "number" => 5, "base" => { "ref" => "main" },
+                                       "head" => { "ref" => "topic", "sha" => "abc123" } })
+
+      git_info = recorded(env.merge("GITHUB_EVENT_NAME" => "pull_request", "GITHUB_EVENT_PATH" => path))["git"]
+
+      expect(git_info["commit_message"]).to eq("Merge the unnamed work")
+    end
+
     it "uses the checked out commit's message when a pull request is checked out at its head" do
       repository
       path = event("pull_request" => { "number" => 5, "base" => { "ref" => "main" },

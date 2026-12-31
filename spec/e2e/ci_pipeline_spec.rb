@@ -140,6 +140,14 @@ RSpec.describe "The installed gem in a pipeline", :e2e do
     expect(err).to eq("raider-reporter gate: no verdict after 1s (build incomplete: 1 of 3 shards)\n")
   end
 
+  it "says it is analysing once every shard is in" do
+    gate.merge!("state" => "pending", "shards" => { "received" => 3, "expected" => 3 })
+
+    out, = reporter("gate", env: azure.merge("RAIDER_GATE_TIMEOUT" => "1"))
+
+    expect(out).to eq("raider-reporter gate: waiting for the verdict (analysing results)\n")
+  end
+
   it "keeps the verdict when the status cannot be posted" do
     routes["POST #{pull}/statuses"] = [500, "no"]
 

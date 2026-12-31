@@ -85,9 +85,10 @@ RSpec.describe RaiderReporter::Exec do
   end
 
   it "keeps the command's code when something goes wrong after it ran" do
+    allow(status).to receive(:exitstatus).and_return(3) # not 1, which is what it answers without a code
     allow(RaiderReporter::ExecSummary).to receive(:read).and_raise(IOError, "disk gone")
 
-    expect(exec.run).to eq(1)
+    expect(exec.run).to eq(3)
     expect(err.string).to eq("[raider_reporter] exec failed: IOError: disk gone\n")
   end
 

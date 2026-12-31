@@ -78,15 +78,16 @@ RSpec.describe "Sending the results of a test run", :integration do
     end
   end
 
-  { "nothing is listening" => ->(port) { "http://127.0.0.1:#{port}" },
-    "the address has no http://" => ->(port) { "localhost:#{port}" } }.each do |label, endpoint|
+  { "nothing is listening" => [->(port) { "http://127.0.0.1:#{port}" }, "Errno::ECONNREFUSED: "],
+    "the address has no http://" => [->(port) { "localhost:#{port}" },
+                                     "ArgumentError: RAIDER_ENDPOINT must start with http:// or https://\n"] }.each do |label, (endpoint, reason)|
     it "warns and keeps the suite green when #{label}" do
       port = TCPServer.open("127.0.0.1", 0) { |socket| socket.addr[1] }
 
       _out, err, code = run_suite(env: env.merge("RAIDER_ENDPOINT" => endpoint.call(port)))
 
       expect(code).to eq(0)
-      expect(err).to match(/\A\[raider_reporter\] upload failed: (Errno::ECONNREFUSED|ArgumentError: RAIDER_ENDPOINT must start)/)
+      expect(err).to start_with("[raider_reporter] upload failed: #{reason}")
     end
   end
 
