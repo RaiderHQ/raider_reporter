@@ -77,6 +77,14 @@ RSpec.describe "raider-reporter comment (child process)", :integration do
       end
     end
 
+    it "counts pending tests in the status description" do
+      summary["markdown"] = "#{marker}\n**Raider: passed** - 3 pending, 9 passed (4s)"
+
+      comment
+
+      expect(json_bodies(server, "POST", status_path).first["description"]).to eq("3 pending, 9 passed")
+    end
+
     { "a token that cannot write" => [[403, {}], "skipped: token cannot write to this PR"],
       "a repository it cannot see" => [[404, {}], "skipped: token cannot write to this PR"],
       "a server error that echoes the token" => [[500, "boom gh-secret"], "comment failed: RaiderReporter::Comment::GithubClient::Error: HTTP 500: boom [REDACTED]"],

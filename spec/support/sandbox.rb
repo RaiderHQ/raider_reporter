@@ -48,10 +48,14 @@ module Sandbox
     server
   end
 
-  def raider_reporter(*args, env: {})
-    out, err, status = Open3.capture3(clean_env(env), RbConfig.ruby, "-I", LIB, EXE, *args, chdir: project)
-    [out, err, status.exitstatus]
+  # [stdout, stderr, exit code]. The commands write UTF-8, also on a computer with no language setting,
+  # where Ruby would read it as US-ASCII.
+  def capture(env, *command)
+    out, err, status = Open3.capture3(env, *command, chdir: project)
+    [out.force_encoding(Encoding::UTF_8), err.force_encoding(Encoding::UTF_8), status.exitstatus]
   end
+
+  def raider_reporter(*args, env: {}) = capture(clean_env(env), RbConfig.ruby, "-I", LIB, EXE, *args)
 
   def write(path, content)
     target = File.join(project, path)
@@ -63,14 +67,14 @@ module Sandbox
   # Runs one spec file with the formatter, the way a project's .rspec sets it up.
   def run_suite(source = %(RSpec.describe("Shop") { it("opens") { expect(1).to eq(1) } }\n), env: {}, args: [])
     write("spec/shop_spec.rb", source)
-    out, err, status = Open3.capture3(clean_env(env), RbConfig.ruby, "-I", LIB, Gem.bin_path("rspec-core", "rspec"),
-                                      "--require", "raider_reporter/rspec", "--format", "progress",
-                                      "--format", "RaiderReporter::RSpec::Formatter", *args, "spec/shop_spec.rb",
-                                      chdir: project)
-    [out, err, status.exitstatus]
+    capture(clean_env(env), RbConfig.ruby, "-I", LIB, Gem.bin_path("rspec-core", "rspec"),
+            "--require", "raider_reporter/rspec", "--format", "progress",
+            "--format", "RaiderReporter::RSpec::Formatter", *args, "spec/shop_spec.rb")
   end
 
-  def run_json(name = "run.json") = JSON.parse(File.read(File.join(project, "raider-results", name)))
+  def result_file(name) = File.read(File.join(project, "raider-results", name), encoding: Encoding::UTF_8)
+
+  def run_json(name = "run.json") = JSON.parse(result_file(name))
 
   def git(*args)
     out, status = Open3.capture2e(clean_env, "git", *args, chdir: project)

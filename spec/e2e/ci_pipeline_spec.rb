@@ -63,10 +63,7 @@ RSpec.describe "The installed gem in a pipeline", :e2e do
   end
 
   def command(*args, env: azure)
-    Bundler.with_unbundled_env do
-      out, err, status = Open3.capture3(installed(env), *args, chdir: project)
-      [out, err, status.exitstatus]
-    end
+    Bundler.with_unbundled_env { capture(installed(env), *args) }
   end
 
   def reporter(*args, env: azure) = command("raider-reporter", *args, env: env)
@@ -87,8 +84,8 @@ RSpec.describe "The installed gem in a pipeline", :e2e do
     out, err, code = reporter("report")
     page = File.join(project, "raider-results", "index.html")
     expect([out, err, code]).to eq(["#{page}\n", "", 0])
-    expect(File.read(page)).to include("Azure Pipelines", "1,834 pixels, 25.00%", 'alt="expected"', 'alt="diff"',
-                                       "1 screenshot matched", "Trace, attempt 2 (open in Raider Desktop)", ">log</a>")
+    expect(result_file("index.html")).to include("Azure Pipelines", "1,834 pixels, 25.00%", 'alt="expected"', 'alt="diff"',
+                                                 "1 screenshot matched", "Trace, attempt 2 (open in Raider Desktop)", ">log</a>")
 
     _out, err, code = reporter("comment")
     expect(code).to eq(0)
@@ -170,7 +167,7 @@ RSpec.describe "The installed gem in a pipeline", :e2e do
     _out, _err, code = reporter("report", "raider-results", env: {})
 
     expect(code).to eq(0)
-    expect(File.read(File.join(project, "raider-results", "index.html"))).to include("Shard 1 runs", "Shard 2 runs")
+    expect(result_file("index.html")).to include("Shard 1 runs", "Shard 2 runs")
     expect(server.requests).to be_empty
   end
 

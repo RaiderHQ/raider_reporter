@@ -71,13 +71,13 @@ RSpec.describe "CI detection in a test run", :integration do
       repository
       path = event("repository" => { "default_branch" => "trunk" })
 
-      run = recorded(env.merge("GITHUB_REF_NAME" => "release", "GITHUB_SHA" => "f" * 40,
+      run = recorded(env.merge("GITHUB_REF_NAME" => "release/2.0", "GITHUB_SHA" => "f" * 40,
                                "GITHUB_EVENT_NAME" => "push", "GITHUB_EVENT_PATH" => path))
 
       expect(run["ci"]).to eq("provider" => "github_actions", "build_id" => "99", "attempt" => "1", "job" => "tests",
                               "build_url" => "https://github.example/RaiderHQ/demo/actions/runs/99",
                               "build_key" => "github_actions:RaiderHQ/demo:99:1", "repository" => "RaiderHQ/demo")
-      expect(run["git"]).to eq("branch" => "release", "commit_sha" => "f" * 40, "commit_message" => "Open the shop",
+      expect(run["git"]).to eq("branch" => "release/2.0", "commit_sha" => "f" * 40, "commit_message" => "Open the shop",
                                "default_branch" => "trunk")
     end
 
@@ -94,9 +94,9 @@ RSpec.describe "CI detection in a test run", :integration do
                                                         "head" => { "ref" => "topic", "sha" => "abc123" } })
 
         git_info = recorded(env.merge("GITHUB_EVENT_NAME" => name, "GITHUB_EVENT_PATH" => path,
-                                      "GITHUB_HEAD_REF" => "topic", "GITHUB_SHA" => "merge-sha"))["git"]
+                                      "GITHUB_HEAD_REF" => "feature/basket", "GITHUB_SHA" => "merge-sha"))["git"]
 
-        expect(git_info).to eq("branch" => "topic", "commit_sha" => "abc123", "commit_message" => "Add a basket",
+        expect(git_info).to eq("branch" => "feature/basket", "commit_sha" => "abc123", "commit_message" => "Add a basket",
                                "pr" => { "number" => 5, "base_branch" => "main", "head_branch" => "topic",
                                          "head_sha" => "abc123", "url" => "https://github.example/RaiderHQ/demo/pull/5" })
       end

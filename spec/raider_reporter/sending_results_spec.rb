@@ -28,6 +28,29 @@ RSpec.describe "Sending the results of a test run", :integration do
       .to eq([["Shop opens", "passed"]])
   end
 
+  it "sends a test with a non-English name and the exact bytes of its screenshot" do
+    _out, err, code = run_suite(<<~'RUBY', env: env)
+      RSpec.describe "Panier é" do
+        it "montre l'été 🎉" do
+          File.binwrite("panier.png", "\x89PNG\r\n\x1A\n".b + (0..255).to_a.pack("C*"))
+          RaiderReporter.attach("capture d'écran", "panier.png")
+        end
+      end
+    RUBY
+
+    expect([code, err]).to eq([0, "Raider report: http://raider.local/runs/8\n"])
+    payload = JSON.parse(uploaded.fetch(0)["payload"].force_encoding(Encoding::UTF_8))
+    result = payload["results"].first
+    expect([result["full_name"], result["attachments"].first["name"]]).to eq(["Panier é montre l'été 🎉", "capture d'écran"])
+    expect(uploaded.first["att_0"].bytes).to eq([137, 80, 78, 71, 13, 10, 26, 10, *0..255])
+  end
+
+  it "counts a pending test apart in the local report" do
+    run_suite(%(RSpec.describe("Shop") { it("ships") { pending "no courier"; raise "none" } }\n))
+
+    expect(result_file("index.html")).to include("<summary>Pending (1)</summary>", "Shop ships")
+  end
+
   { "only a run URL" => [{ "run_id" => 8, "url" => "http://raider.local/runs/8", "build" => { "url" => " " } },
                          "Raider report: http://raider.local/runs/8"],
     "only a run id" => [{ "run_id" => 8 }, "Raider report uploaded (run 8)"],
@@ -42,7 +65,9 @@ RSpec.describe "Sending the results of a test run", :integration do
 
   { "a long reason that echoes the token" => [[422, "bad\ntoken raider-secret #{'x' * 300}"], "HTTP 422: bad token [REDACTED] #{'x' * 179}"],
     "an HTML error page" => [[500, "<!doctype html><h1>Sorry</h1>"], "HTTP 500: the server returned an HTML error page"],
-    "no body" => [[503, ""], "HTTP 503"] }.each do |label, (reply, reason)|
+    "no body" => [[503, ""], "HTTP 503"],
+    "a redirect, which would lose the results" => [[301, ""], "HTTP 301"],
+    "bytes that are not UTF-8" => [[500, "bad \xFF byte".b], "HTTP 500: bad \uFFFD byte"] }.each do |label, (reply, reason)|
     it "keeps the suite green and the local files when Raider answers with #{label}" do
       routes["POST /api/v1/runs"] = reply
 
