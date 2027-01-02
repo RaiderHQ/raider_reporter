@@ -63,7 +63,9 @@ RSpec.describe "The installed gem in a pipeline", :e2e do
   end
 
   def command(*args, env: azure)
-    Bundler.with_unbundled_env { capture(installed(env), *args) }
+    # Before Bundler's settings are gone: on Ruby 3.2, Gem.path would otherwise forget Bundler's folder for good
+    settings = installed(env)
+    Bundler.with_unbundled_env { capture(settings, *args) }
   end
 
   def reporter(*args, env: azure) = command("raider-reporter", *args, env: env)
