@@ -7,27 +7,14 @@ require "rbconfig"
 require "tmpdir"
 require "raider_reporter/cli"
 require_relative "../support/fake_raider"
+require_relative "../support/installed_gem"
 
 # Builds the gem, installs it in a folder of its own and uses it in the example project the way
 # the README says. A local HTTP server stands in for Raider and GitHub.
 RSpec.describe "The installed gem", :e2e do
-  root = File.expand_path("../..", __dir__)
-  gems = nil
+  root = InstalledGem::ROOT
 
-  # Building and installing once is enough: no example changes the gem
-  before(:context) do # rubocop:disable RSpec/BeforeAfterAll
-    gems = Dir.mktmpdir("raider-installed")
-    package = File.join(gems, "raider_reporter.gem")
-    [%W[gem build raider_reporter.gemspec --output #{package}],
-     %W[gem install --local --no-document --install-dir #{gems} #{package}]].each do |command|
-      out, status = Bundler.with_unbundled_env { Open3.capture2e(*command, chdir: root) }
-      raise "#{command.first(2).join(' ')} failed: #{out}" unless status.success?
-    end
-  end
-
-  after(:context) { FileUtils.rm_rf(gems) } # rubocop:disable RSpec/BeforeAfterAll
-
-  let(:gems_dir) { gems }
+  let(:gems_dir) { InstalledGem.dir }
   let(:project) { File.realpath(Dir.mktmpdir("raider-project")) }
   let(:results) { File.join(project, "raider-results") }
   let(:quarantined) { [] }
